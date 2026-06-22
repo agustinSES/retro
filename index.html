@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RetroVerse — Tecnología que vivió</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --negro: #0D0D0D;
+    --ambar: #FFB300;
+    --verde: #39FF14;
+    --gris: #2A2A2A;
+    --gris-claro: #3A3A3A;
+    --crema: #F0E6D3;
+    --rojo-crt: #FF4444;
+    --azul-pantalla: #001AFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--negro);
+    color: var(--crema);
+    font-family: 'IBM Plex Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* ── SCANLINES OVERLAY ── */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    background: var(--negro);
+    border-bottom: 2px solid var(--ambar);
+    padding: 0.8rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'VT323', monospace;
+    font-size: 2.2rem;
+    color: var(--ambar);
+    text-shadow: 0 0 12px var(--ambar), 0 0 30px rgba(255,179,0,0.4);
+    letter-spacing: 2px;
+  }
+
+  .logo span { color: var(--verde); }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+  }
+
+  nav ul a {
+    color: var(--crema);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  nav ul a:hover { color: var(--ambar); }
+
+  .cart-btn {
+    background: transparent;
+    border: 1px solid var(--ambar);
+    color: var(--ambar);
+    padding: 0.4rem 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+
+  .cart-btn:hover {
+    background: var(--ambar);
+    color: var(--negro);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 4rem 2rem;
+    background: radial-gradient(ellipse at center, #1a0a00 0%, var(--negro) 70%);
+  }
+
+  .hero-content {
+    text-align: center;
+    z-index: 2;
+    position: relative;
+  }
+
+  .crt-frame {
+    display: inline-block;
+    border: 3px solid var(--ambar);
+    padding: 3rem 4rem;
+    position: relative;
+    background: rgba(0,0,0,0.6);
+    box-shadow: 0 0 40px rgba(255,179,0,0.2), inset 0 0 40px rgba(0,0,0,0.5);
+  }
+
+  .crt-frame::before {
+    content: '● ● ●';
+    position: absolute;
+    top: -1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--negro);
+    padding: 0 1rem;
+    color: var(--ambar);
+    font-size: 0.8rem;
+    letter-spacing: 4px;
+  }
+
+  .hero-tag {
+    font-size: 0.7rem;
+    color: var(--verde);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .hero h1 {
+    font-family: 'VT323', monospace;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 1;
+    color: var(--ambar);
+    text-shadow: 0 0 20px var(--ambar);
+    margin-bottom: 0.5rem;
+  }
+
+  .hero h1 span {
+    color: var(--crema);
+    display: block;
+    font-size: 0.6em;
+    text-shadow: none;
+  }
+
+  .hero-sub {
+    font-size: 0.8rem;
+    color: #888;
+    margin: 1.5rem 0 2rem;
+    line-height: 1.8;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .blink {
+    animation: blink 1.1s step-end infinite;
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--ambar);
+    color: var(--negro);
+    border: none;
+    padding: 0.8rem 2rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover {
+    background: var(--crema);
+    box-shadow: 0 0 20px rgba(255,179,0,0.5);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--crema);
+    border: 1px solid #555;
+    padding: 0.8rem 2rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--crema); }
+
+  /* Floating retro elements */
+  .float-item {
+    position: absolute;
+    font-family: 'VT323', monospace;
+    color: rgba(255,179,0,0.08);
+    font-size: 6rem;
+    user-select: none;
+    animation: floatAnim 8s ease-in-out infinite;
+  }
+
+  .float-item:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; }
+  .float-item:nth-child(2) { top: 60%; left: 2%; animation-delay: 2s; font-size: 4rem; }
+  .float-item:nth-child(3) { top: 20%; right: 5%; animation-delay: 1s; }
+  .float-item:nth-child(4) { bottom: 10%; right: 8%; animation-delay: 3s; font-size: 4.5rem; }
+
+  @keyframes floatAnim {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+
+  /* ── TICKER ── */
+  .ticker {
+    background: var(--ambar);
+    color: var(--negro);
+    padding: 0.5rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ticker-inner {
+    display: inline-block;
+    animation: ticker 25s linear infinite;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+  }
+
+  @keyframes ticker { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
+
+  /* ── SECCIÓN PRINCIPAL ── */
+  .section {
+    padding: 5rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+    border-bottom: 1px solid var(--gris-claro);
+    padding-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'VT323', monospace;
+    font-size: 2.5rem;
+    color: var(--ambar);
+  }
+
+  .section-count {
+    font-size: 0.7rem;
+    color: #555;
+    letter-spacing: 2px;
+  }
+
+  /* ── FILTROS ── */
+  .filters {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--gris-claro);
+    color: #888;
+    padding: 0.4rem 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--ambar);
+    color: var(--ambar);
+    background: rgba(255,179,0,0.05);
+  }
+
+  /* ── GRID DE PRODUCTOS ── */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .product-card {
+    background: var(--gris);
+    border: 1px solid var(--gris-claro);
+    position: relative;
+    transition: all 0.3s;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .product-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--ambar);
+    transform: scaleY(0);
+    transition: transform 0.3s;
+    transform-origin: bottom;
+  }
+
+  .product-card:hover::before { transform: scaleY(1); }
+  .product-card:hover { border-color: var(--ambar); box-shadow: 0 0 25px rgba(255,179,0,0.1); }
+
+  .product-img {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    background: rgba(0,0,0,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-img::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,179,0,0.1), transparent);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0% { left: -100%; }
+    50%, 100% { left: 200%; }
+  }
+
+  .product-badge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: var(--ambar);
+    color: var(--negro);
+    font-size: 0.6rem;
+    font-weight: 600;
+    padding: 0.2rem 0.5rem;
+    letter-spacing: 1px;
+  }
+
+  .era-badge {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    background: rgba(0,0,0,0.8);
+    border: 1px solid var(--gris-claro);
+    color: #888;
+    font-size: 0.55rem;
+    padding: 0.2rem 0.5rem;
+    letter-spacing: 1px;
+  }
+
+  .product-info {
+    padding: 1.2rem;
+  }
+
+  .product-id {
+    font-size: 0.6rem;
+    color: #555;
+    letter-spacing: 2px;
+    margin-bottom: 0.4rem;
+  }
+
+  .product-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--crema);
+    margin-bottom: 0.3rem;
+    line-height: 1.3;
+  }
+
+  .product-brand {
+    font-size: 0.7rem;
+    color: #888;
+    margin-bottom: 0.8rem;
+  }
+
+  .product-condition {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+  }
+
+  .cond-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+
+  .cond-excelente .cond-dot { background: var(--verde); }
+  .cond-bueno .cond-dot { background: var(--ambar); }
+  .cond-regular .cond-dot { background: var(--rojo-crt); }
+
+  .cond-excelente { color: var(--verde); }
+  .cond-bueno { color: var(--ambar); }
+  .cond-regular { color: var(--rojo-crt); }
+
+  .product-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+  }
+
+  .product-price {
+    font-family: 'VT323', monospace;
+    font-size: 1.6rem;
+    color: var(--ambar);
+    text-shadow: 0 0 8px rgba(255,179,0,0.3);
+  }
+
+  .price-currency {
+    font-size: 0.9rem;
+    margin-right: 2px;
+  }
+
+  .add-btn {
+    background: transparent;
+    border: 1px solid var(--ambar);
+    color: var(--ambar);
+    width: 32px; height: 32px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .add-btn:hover {
+    background: var(--ambar);
+    color: var(--negro);
+  }
+
+  /* ── REGISTRO SECTION ── */
+  .registro-section {
+    background: rgba(255,179,0,0.03);
+    border-top: 1px solid var(--gris-claro);
+    border-bottom: 1px solid var(--gris-claro);
+    padding: 5rem 2rem;
+  }
+
+  .registro-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .registro-title {
+    font-family: 'VT323', monospace;
+    font-size: 2.2rem;
+    color: var(--ambar);
+    margin-bottom: 0.5rem;
+  }
+
+  .registro-sub {
+    font-size: 0.75rem;
+    color: #888;
+    margin-bottom: 2.5rem;
+    letter-spacing: 1px;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--gris-claro);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+
+  thead {
+    background: var(--ambar);
+    color: var(--negro);
+  }
+
+  th {
+    padding: 0.8rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    letter-spacing: 2px;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    vertical-align: top;
+  }
+
+  tr:hover td { background: rgba(255,179,0,0.03); }
+
+  .key-row td { border-left: 3px solid var(--ambar); }
+
+  .key-badge {
+    background: var(--ambar);
+    color: var(--negro);
+    font-size: 0.55rem;
+    padding: 0.15rem 0.4rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    display: inline-block;
+    margin-left: 0.4rem;
+    vertical-align: middle;
+  }
+
+  .type-tag {
+    background: rgba(255,179,0,0.1);
+    border: 1px solid rgba(255,179,0,0.2);
+    color: var(--ambar);
+    font-size: 0.65rem;
+    padding: 0.1rem 0.4rem;
+    letter-spacing: 1px;
+  }
+
+  .desc-text {
+    color: #888;
+    font-size: 0.72rem;
+    line-height: 1.5;
+  }
+
+  /* Justificación clave */
+  .clave-box {
+    margin-top: 2rem;
+    border: 1px solid var(--ambar);
+    padding: 1.5rem;
+    position: relative;
+    background: rgba(255,179,0,0.03);
+  }
+
+  .clave-box::before {
+    content: 'JUSTIFICACIÓN DE LA CLAVE';
+    position: absolute;
+    top: -0.6rem;
+    left: 1rem;
+    background: var(--negro);
+    padding: 0 0.5rem;
+    font-size: 0.6rem;
+    color: var(--ambar);
+    letter-spacing: 2px;
+  }
+
+  .clave-box p {
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--crema);
+  }
+
+  .clave-box strong { color: var(--ambar); }
+
+  /* ── PROMPTS SECTION ── */
+  .prompts-section {
+    padding: 5rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .prompt-block {
+    background: var(--gris);
+    border: 1px solid var(--gris-claro);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+
+  .prompt-header {
+    background: rgba(0,0,0,0.3);
+    padding: 0.6rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    border-bottom: 1px solid var(--gris-claro);
+  }
+
+  .prompt-num {
+    font-family: 'VT323', monospace;
+    font-size: 1.2rem;
+    color: var(--ambar);
+    min-width: 2rem;
+  }
+
+  .prompt-label {
+    font-size: 0.65rem;
+    color: #888;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .prompt-role {
+    margin-left: auto;
+    font-size: 0.6rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--gris-claro);
+    color: #666;
+    letter-spacing: 1px;
+  }
+
+  .prompt-body {
+    padding: 1.2rem;
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--crema);
+    font-style: italic;
+    border-left: 3px solid transparent;
+  }
+
+  .prompt-block.user .prompt-body { border-left-color: var(--ambar); }
+  .prompt-block.ia .prompt-body { border-left-color: var(--verde); color: #aaa; font-style: normal; }
+
+  /* ── REFLEXION ── */
+  .reflexion-section {
+    background: rgba(0,26,255,0.05);
+    border-top: 1px solid var(--gris-claro);
+    padding: 5rem 2rem;
+  }
+
+  .reflexion-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .reflexion-inner p {
+    font-size: 0.82rem;
+    line-height: 2;
+    color: #bbb;
+  }
+
+  .reflexion-inner strong { color: var(--crema); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--negro);
+    border-top: 1px solid var(--gris-claro);
+    padding: 2rem;
+    text-align: center;
+  }
+
+  footer .logo { font-size: 1.5rem; display: block; margin-bottom: 0.5rem; }
+
+  footer p {
+    font-size: 0.65rem;
+    color: #555;
+    letter-spacing: 1px;
+    line-height: 2;
+  }
+
+  /* ── MODAL CARRITO ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--gris);
+    border: 1px solid var(--ambar);
+    width: 90%;
+    max-width: 480px;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .modal-head {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--gris-claro);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-head h3 {
+    font-family: 'VT323', monospace;
+    font-size: 1.5rem;
+    color: var(--ambar);
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  .close-btn:hover { color: var(--crema); }
+
+  .cart-empty {
+    padding: 3rem;
+    text-align: center;
+    color: #555;
+    font-size: 0.8rem;
+  }
+
+  .cart-item {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .cart-item-emoji { font-size: 2rem; }
+
+  .cart-item-info { flex: 1; }
+
+  .cart-item-name {
+    font-size: 0.8rem;
+    color: var(--crema);
+    margin-bottom: 0.2rem;
+  }
+
+  .cart-item-price {
+    font-family: 'VT323', monospace;
+    font-size: 1.2rem;
+    color: var(--ambar);
+  }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    color: #555;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: color 0.2s;
+  }
+
+  .remove-btn:hover { color: var(--rojo-crt); }
+
+  .cart-total {
+    padding: 1.2rem 1.5rem;
+    border-top: 1px solid var(--ambar);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cart-total span {
+    font-size: 0.75rem;
+    color: #888;
+    letter-spacing: 1px;
+  }
+
+  .cart-total .total-price {
+    font-family: 'VT323', monospace;
+    font-size: 1.8rem;
+    color: var(--ambar);
+  }
+
+  /* ── NOTIF ── */
+  .notif {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--gris);
+    border: 1px solid var(--ambar);
+    padding: 1rem 1.5rem;
+    font-size: 0.78rem;
+    z-index: 300;
+    transform: translateY(200%);
+    transition: transform 0.3s;
+    max-width: 280px;
+  }
+
+  .notif.show { transform: translateY(0); }
+  .notif strong { color: var(--ambar); display: block; margin-bottom: 0.2rem; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    nav ul { display: none; }
+    .crt-frame { padding: 2rem; }
+    .section { padding: 3rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <div class="logo">RETRO<span>VERSE</span></div>
+  <ul>
+    <li><a href="#catalogo">Catálogo</a></li>
+    <li><a href="#registro">Registro</a></li>
+    <li><a href="#prompts">Prompts IA</a></li>
+    <li><a href="#reflexion">Reflexión</a></li>
+  </ul>
+  <button class="cart-btn" onclick="openCart()">🛒 CARRITO <span id="cart-count">(0)</span></button>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="float-item">💾</div>
+  <div class="float-item">📼</div>
+  <div class="float-item">🕹️</div>
+  <div class="float-item">📟</div>
+
+  <div class="hero-content">
+    <div class="crt-frame">
+      <p class="hero-tag">&gt; INICIALIZANDO SISTEMA... OK_</p>
+      <h1>
+        <span>bienvenido a</span>
+        RETROVERSE
+      </h1>
+      <p class="hero-sub">
+        La tienda digital donde la tecnología olvidada<br>
+        encuentra un nuevo hogar. Coleccionables, gadgets<br>
+        y reliquias de otra era.<span class="blink">█</span>
+      </p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="scrollToCatalogo()">EXPLORAR CATÁLOGO</button>
+        <button class="btn-secondary" onclick="scrollToRegistro()">VER REGISTRO DE DATOS</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TICKER ── -->
+<div class="ticker">
+  <div class="ticker-inner">
+    ✦ NINTENDO GAME BOY — DISPONIBLE &nbsp;&nbsp;
+    ✦ WALKMAN SONY WM-D6C — STOCK LIMITADO &nbsp;&nbsp;
+    ✦ COMMODORE 64 — COLECCIONISTA &nbsp;&nbsp;
+    ✦ POLAROID 600 — EN PERFECTO ESTADO &nbsp;&nbsp;
+    ✦ ATARI 2600 — NUEVO INGRESO &nbsp;&nbsp;
+    ✦ CASETTE TDK — PACK X10 &nbsp;&nbsp;
+    ✦ ENVÍOS A TODA ARGENTINA &nbsp;&nbsp;
+  </div>
+</div>
+
+<!-- ── CATÁLOGO ── -->
+<div id="catalogo">
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">// CATÁLOGO</h2>
+      <span class="section-count" id="prod-count">— 9 ARTÍCULOS ENCONTRADOS</span>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterProducts('todos', this)">TODOS</button>
+      <button class="filter-btn" onclick="filterProducts('gaming', this)">GAMING</button>
+      <button class="filter-btn" onclick="filterProducts('audio', this)">AUDIO</button>
+      <button class="filter-btn" onclick="filterProducts('foto', this)">FOTOGRAFÍA</button>
+      <button class="filter-btn" onclick="filterProducts('computacion', this)">COMPUTACIÓN</button>
+    </div>
+
+    <div class="products-grid" id="products-grid">
+      <!-- JS rendered -->
+    </div>
+  </div>
+</div>
+
+<!-- ── REGISTRO DE DATOS ── -->
+<section class="registro-section" id="registro">
+  <div class="registro-inner">
+    <div class="section-header">
+      <div>
+        <h2 class="registro-title">// REGISTRO PRINCIPAL</h2>
+        <p class="registro-sub">ESTRUCTURA DE DATOS — ENTIDAD: PRODUCTO_RETRO</p>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Campo</th>
+            <th>Tipo de dato</th>
+            <th>Descripción</th>
+            <th>Ejemplo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="key-row">
+            <td>
+              <strong>codigo_rv</strong>
+              <span class="key-badge">🔑 CLAVE</span>
+            </td>
+            <td><span class="type-tag">CADENA</span></td>
+            <td class="desc-text">Código único generado por el sistema. Formato: RV-AAAA-NNNN (ej. RV-2026-0001). Identifica de forma inequívoca cada producto.</td>
+            <td style="color:#666;font-size:0.7rem;">RV-2026-0042</td>
+          </tr>
+          <tr>
+            <td><strong>nombre</strong></td>
+            <td><span class="type-tag">CADENA</span></td>
+            <td class="desc-text">Nombre descriptivo del producto tal como se muestra en el catálogo.</td>
+            <td style="color:#666;font-size:0.7rem;">Game Boy Original DMG-01</td>
+          </tr>
+          <tr>
+            <td><strong>marca</strong></td>
+            <td><span class="type-tag">CADENA</span></td>
+            <td class="desc-text">Fabricante o marca original del producto.</td>
+            <td style="color:#666;font-size:0.7rem;">Nintendo</td>
+          </tr>
+          <tr>
+            <td><strong>año_fabricacion</strong></td>
+            <td><span class="type-tag">ENTERO</span></td>
+            <td class="desc-text">Año en que fue fabricado o lanzado originalmente el producto.</td>
+            <td style="color:#666;font-size:0.7rem;">1989</td>
+          </tr>
+          <tr>
+            <td><strong>categoria</strong></td>
+            <td><span class="type-tag">CADENA</span></td>
+            <td class="desc-text">Clasificación temática: GAMING, AUDIO, FOTOGRAFÍA, COMPUTACIÓN, COMUNICACIONES.</td>
+            <td style="color:#666;font-size:0.7rem;">GAMING</td>
+          </tr>
+          <tr>
+            <td><strong>estado</strong></td>
+            <td><span class="type-tag">CADENA</span></td>
+            <td class="desc-text">Condición física del producto: EXCELENTE, BUENO, REGULAR.</td>
+            <td style="color:#666;font-size:0.7rem;">EXCELENTE</td>
+          </tr>
+          <tr>
+            <td><strong>funciona</strong></td>
+            <td><span class="type-tag">BOOLEANO</span></td>
+            <td class="desc-text">Indica si el producto está en condiciones operativas al momento de la venta.</td>
+            <td style="color:#666;font-size:0.7rem;">VERDADERO</td>
+          </tr>
+          <tr>
+            <td><strong>precio</strong></td>
+            <td><span class="type-tag">REAL</span></td>
+            <td class="desc-text">Precio de venta en pesos argentinos. Puede contener decimales.</td>
+            <td style="color:#666;font-size:0.7rem;">75000.00</td>
+          </tr>
+          <tr>
+            <td><strong>stock</strong></td>
+            <td><span class="type-tag">ENTERO</span></td>
+            <td class="desc-text">Cantidad de unidades disponibles. Mínimo: 0 (sin stock).</td>
+            <td style="color:#666;font-size:0.7rem;">3</td>
+          </tr>
+          <tr>
+            <td><strong>descripcion</strong></td>
+            <td><span class="type-tag">TEXTO</span></td>
+            <td class="desc-text">Descripción detallada del objeto, historia, defectos visibles e incluye o no accesorios.</td>
+            <td style="color:#666;font-size:0.7rem;">Incluye caja original…</td>
+          </tr>
+          <tr>
+            <td><strong>fecha_publicacion</strong></td>
+            <td><span class="type-tag">FECHA</span></td>
+            <td class="desc-text">Fecha en que el producto fue cargado al sistema. Formato: DD/MM/AAAA.</td>
+            <td style="color:#666;font-size:0.7rem;">22/06/2026</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="clave-box">
+      <p>
+        El campo <strong>codigo_rv</strong> fue elegido como clave del registro porque cumple con todos los requisitos de una clave bien definida:
+        es <strong>único</strong> (ningún dos productos comparten el mismo código), <strong>estable</strong> (no cambia con el tiempo ni con actualizaciones
+        del producto), y <strong>mínimo</strong> (un solo campo alcanza para identificar unívocamente cada registro). El formato <em>RV-AAAA-NNNN</em>
+        incorpora el año para facilitar la administración y evitar colisiones, y el prefijo "RV" identifica el sistema de origen.
+        A diferencia del nombre o la marca, el <strong>codigo_rv</strong> no se repite ni cambia, lo que lo convierte en la opción más confiable
+        para buscar, ordenar y relacionar registros en la base de datos.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROMPTS IA ── -->
+<div id="prompts">
+  <div class="prompts-section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">// PROMPTS UTILIZADOS</h2>
+        <p class="registro-sub">INTERACCIÓN CON CLAUDE — HERRAMIENTA: CLAUDE.AI</p>
+      </div>
+    </div>
+
+    <div class="prompt-block user">
+      <div class="prompt-header">
+        <span class="prompt-num">01</span>
+        <span class="prompt-label">Prompt de inicio — Concepto de la app</span>
+        <span class="prompt-role">USUARIO</span>
+      </div>
+      <div class="prompt-body">
+        "Soy estudiante de Ingeniería en Sistemas. Tengo que diseñar un e-commerce llamado RetroVerse: una tienda digital de tecnología retro y objetos vintage. Ayudame a definir el concepto general de la app: qué vende, quién es el público objetivo, qué secciones tendría, y cuál sería su propuesta de valor diferencial frente a una tienda normal. Sé creativo y detallado."
+      </div>
+    </div>
+
+    <div class="prompt-block ia">
+      <div class="prompt-header">
+        <span class="prompt-num">01</span>
+        <span class="prompt-label">Respuesta IA — Concepto</span>
+        <span class="prompt-role" style="color:var(--verde)">CLAUDE</span>
+      </div>
+      <div class="prompt-body">
+        La IA propuso RetroVerse como una plataforma de nicho para coleccionistas y nostálgicos, con secciones como Catálogo por Décadas, Galería de Artefactos Raros, y un sistema de verificación de autenticidad. Sugirió un público de 25-45 años y diferenciación a través de la historia y el contexto de cada objeto, no solo el precio.
+      </div>
+    </div>
+
+    <div class="prompt-block user">
+      <div class="prompt-header">
+        <span class="prompt-num">02</span>
+        <span class="prompt-label">Prompt clave — Diseño del registro y clave</span>
+        <span class="prompt-role">USUARIO</span>
+      </div>
+      <div class="prompt-body">
+        "Ahora necesito diseñar el REGISTRO PRINCIPAL de la base de datos para los productos de RetroVerse. Definí: el nombre de cada campo, el tipo de dato correspondiente (entero, real, cadena, booleano, fecha, texto), y una descripción breve de para qué sirve. Además, identificá cuál debería ser la CLAVE del registro y justificá bien tu elección explicando por qué ese campo es el más adecuado para ser clave (unicidad, estabilidad, que no se repita). Presentalo en formato de tabla."
+      </div>
+    </div>
+
+    <div class="prompt-block ia">
+      <div class="prompt-header">
+        <span class="prompt-num">02</span>
+        <span class="prompt-label">Respuesta IA — Registro con clave</span>
+        <span class="prompt-role" style="color:var(--verde)">CLAUDE</span>
+      </div>
+      <div class="prompt-body">
+        La IA diseñó el registro completo con 11 campos y propuso como clave el campo <strong>codigo_rv</strong> con formato RV-AAAA-NNNN, justificando que garantiza unicidad, es independiente de los datos variables del producto, y permite identificación rápida y búsquedas eficientes. Distinguió este campo de alternativas como nombre (puede repetirse) o precio (cambia con el tiempo).
+      </div>
+    </div>
+
+    <div class="prompt-block user">
+      <div class="prompt-header">
+        <span class="prompt-num">03</span>
+        <span class="prompt-label">Prompt de refinamiento — Diseño visual y app</span>
+        <span class="prompt-role">USUARIO</span>
+      </div>
+      <div class="prompt-body">
+        "Generá una app e-commerce de RetroVerse completa en HTML/CSS/JavaScript con estética CRT retro. Debe incluir: navbar, hero impactante con efecto de pantalla vieja, catálogo de productos con filtros por categoría, carrito de compras funcional, sección con el registro de datos en tabla, sección con los prompts usados, y una reflexión final. Usá tipografías retro, paleta oscura con ámbar y verde fósforo, y que sea responsive."
+      </div>
+    </div>
+
+    <div class="prompt-block ia">
+      <div class="prompt-header">
+        <span class="prompt-num">03</span>
+        <span class="prompt-label">Respuesta IA — App completa</span>
+        <span class="prompt-role" style="color:var(--verde)">CLAUDE</span>
+      </div>
+      <div class="prompt-body">
+        La IA generó la app completa con todos los requerimientos solicitados: efecto scanlines, tipografía VT323 e IBM Plex Mono, paleta de colores temática, productos con emojis de tecnología retro, carrito funcional con localStorage, tabla de registro académico, y todas las secciones documentadas. Resultado: la app que estás viendo ahora.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── REFLEXIÓN ── -->
+<section class="reflexion-section" id="reflexion">
+  <div class="reflexion-inner">
+    <div class="section-header" style="justify-content:center">
+      <h2 class="section-title">// REFLEXIÓN</h2>
+    </div>
+    <p>
+      El uso de <strong>Inteligencia Artificial</strong> durante este proceso fue fundamental para acelerar el diseño
+      conceptual de RetroVerse. Al momento de definir la estructura de la base de datos, la IA no solo sugirió
+      los campos del registro, sino que razonó sobre las propiedades que debe cumplir una <strong>clave</strong>:
+      unicidad, estabilidad e independencia de los datos variables. Esto me permitió comprender en la práctica
+      por qué ciertos campos como el nombre o el precio no son adecuados como claves, mientras que un código
+      generado por el sistema sí lo es. <strong>La IA funcionó como un tutor interactivo</strong> que no solo
+      respondía, sino que justificaba cada decisión de diseño. También ayudó a dar coherencia entre el
+      e-commerce elegido y la estructura de datos, pensando en los casos de uso reales de la plataforma.
+      Sin embargo, fue importante evaluar críticamente las sugerencias y verificar que los conceptos
+      aplicados coincidan con los vistos en clase. <strong>La IA es una herramienta poderosa, pero el
+      criterio profesional sigue siendo del programador.</strong>
+    </p>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <span class="logo">RETRO<span style="color:var(--verde)">VERSE</span></span>
+  <p>
+    ACTIVIDAD FORMATIVA N.º 2 — ALGORITMOS Y ESTRUCTURAS DE DATOS — ISI 2026<br>
+    DISEÑADO CON CLAUDE (ANTHROPIC) · FUENTES: VT323 + IBM PLEX MONO
+  </p>
+</footer>
+
+<!-- ── MODAL CARRITO ── -->
+<div class="modal-overlay" id="cart-modal" onclick="closeCartOutside(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>// CARRITO</h3>
+      <button class="close-btn" onclick="closeCart()">✕</button>
+    </div>
+    <div id="cart-items-container">
+      <p class="cart-empty">Tu carrito está vacío.<br><span style="font-size:2rem">🛒</span></p>
+    </div>
+    <div class="cart-total" id="cart-total-row" style="display:none">
+      <span>TOTAL</span>
+      <span class="total-price" id="cart-total-price">$0</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── NOTIFICACIÓN ── -->
+<div class="notif" id="notif">
+  <strong id="notif-title"></strong>
+  <span id="notif-msg"></span>
+</div>
+
+<script>
+// ── DATA ──
+const products = [
+  { id:'RV-2026-0001', name:'Game Boy Original DMG-01', brand:'Nintendo', year:1989, category:'gaming', condition:'excelente', works:true, price:75000, stock:3, emoji:'🎮', badge:'CLÁSICO' },
+  { id:'RV-2026-0002', name:'Walkman Sony WM-D6C', brand:'Sony', year:1984, category:'audio', condition:'bueno', works:true, price:120000, stock:1, emoji:'📼', badge:'RARO' },
+  { id:'RV-2026-0003', name:'Polaroid 600 Land Camera', brand:'Polaroid', year:1981, category:'foto', condition:'excelente', works:true, price:95000, stock:2, emoji:'📸', badge:null },
+  { id:'RV-2026-0004', name:'Commodore 64', brand:'Commodore', year:1982, category:'computacion', condition:'bueno', works:true, price:320000, stock:1, emoji:'🖥️', badge:'COLECCIONISTA' },
+  { id:'RV-2026-0005', name:'Atari 2600 Junior', brand:'Atari', year:1986, category:'gaming', condition:'regular', works:true, price:55000, stock:4, emoji:'🕹️', badge:null },
+  { id:'RV-2026-0006', name:'Discman Sony D-5', brand:'Sony', year:1984, category:'audio', condition:'bueno', works:false, price:28000, stock:2, emoji:'💿', badge:'DISPLAY' },
+  { id:'RV-2026-0007', name:'Casio Calculator Watch', brand:'Casio', year:1980, category:'computacion', condition:'excelente', works:true, price:45000, stock:5, emoji:'⌚', badge:null },
+  { id:'RV-2026-0008', name:'Nintendo Game & Watch', brand:'Nintendo', year:1980, category:'gaming', condition:'bueno', works:true, price:180000, stock:1, emoji:'🎯', badge:'RARO' },
+  { id:'RV-2026-0009', name:'Kodak Instamatic 110', brand:'Kodak', year:1972, category:'foto', condition:'bueno', works:true, price:38000, stock:3, emoji:'📷', badge:null },
+];
+
+let cart = [];
+let currentFilter = 'todos';
+
+// ── RENDER PRODUCTS ──
+function renderProducts(filter) {
+  const grid = document.getElementById('products-grid');
+  const filtered = filter === 'todos' ? products : products.filter(p => p.category === filter);
+  document.getElementById('prod-count').textContent = `— ${filtered.length} ARTÍCULOS ENCONTRADOS`;
+  
+  grid.innerHTML = filtered.map(p => `
+    <div class="product-card" onclick="addToCart('${p.id}')">
+      <div class="product-img">
+        <span>${p.emoji}</span>
+        ${p.badge ? `<div class="product-badge">${p.badge}</div>` : ''}
+        <div class="era-badge">${p.year}</div>
+      </div>
+      <div class="product-info">
+        <div class="product-id">${p.id}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-brand">${p.brand}</div>
+        <div class="product-condition cond-${p.condition}">
+          <span class="cond-dot"></span>
+          ${p.condition.toUpperCase()}
+          ${!p.works ? ' · NO FUNCIONA' : ''}
+        </div>
+        <div class="product-footer">
+          <div class="product-price"><span class="price-currency">$</span>${p.price.toLocaleString('es-AR')}</div>
+          <button class="add-btn" onclick="event.stopPropagation(); addToCart('${p.id}')">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts(cat);
+}
+
+// ── CART ──
+function addToCart(id) {
+  const prod = products.find(p => p.id === id);
+  if (!prod) return;
+  const existing = cart.find(i => i.id === id);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ ...prod, qty: 1 });
+  }
+  updateCartCount();
+  showNotif('AGREGADO AL CARRITO', prod.name);
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  updateCartCount();
+  renderCartItems();
+}
+
+function updateCartCount() {
+  const total = cart.reduce((a, i) => a + i.qty, 0);
+  document.getElementById('cart-count').textContent = `(${total})`;
+}
+
+function openCart() {
+  document.getElementById('cart-modal').classList.add('open');
+  renderCartItems();
+}
+
+function closeCart() {
+  document.getElementById('cart-modal').classList.remove('open');
+}
+
+function closeCartOutside(e) {
+  if (e.target === document.getElementById('cart-modal')) closeCart();
+}
+
+function renderCartItems() {
+  const container = document.getElementById('cart-items-container');
+  const totalRow = document.getElementById('cart-total-row');
+  
+  if (cart.length === 0) {
+    container.innerHTML = '<p class="cart-empty">Tu carrito está vacío.<br><span style="font-size:2rem">🛒</span></p>';
+    totalRow.style.display = 'none';
+    return;
+  }
+
+  const total = cart.reduce((a, i) => a + i.price * i.qty, 0);
+  container.innerHTML = cart.map(i => `
+    <div class="cart-item">
+      <span class="cart-item-emoji">${i.emoji}</span>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${i.name} ${i.qty > 1 ? `x${i.qty}` : ''}</div>
+        <div class="cart-item-price">$${(i.price * i.qty).toLocaleString('es-AR')}</div>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart('${i.id}')">✕</button>
+    </div>
+  `).join('');
+  
+  document.getElementById('cart-total-price').textContent = '$' + total.toLocaleString('es-AR');
+  totalRow.style.display = 'flex';
+}
+
+// ── NOTIF ──
+function showNotif(title, msg) {
+  document.getElementById('notif-title').textContent = title;
+  document.getElementById('notif-msg').textContent = msg;
+  const n = document.getElementById('notif');
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 2800);
+}
+
+// ── SCROLL HELPERS ──
+function scrollToCatalogo() {
+  document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+}
+function scrollToRegistro() {
+  document.getElementById('registro').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── INIT ──
+renderProducts('todos');
+</script>
+</body>
+</html>
